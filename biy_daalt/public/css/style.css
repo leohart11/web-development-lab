@@ -1,0 +1,330 @@
+
+:root {
+    --navy: #245647;
+    --blue: #39866d;
+    --ink: #263f37;
+    --light-green: #eaf4ee;
+    --soft-green: #dceee3;
+}
+
+body {
+    font-family: system-ui, sans-serif;
+    color: var(--ink);
+    background: #f7faf8;
+}
+
+/* navbar bolon footer */
+
+.navbar,
+footer {
+    background: var(--navy);
+    color: #fff;
+}
+
+.navbar {
+    box-shadow: 0 2px 12px rgba(30, 70, 50, 0.08);
+}
+
+.navbar-brand {
+    letter-spacing: 0.3px;
+}
+
+.nav-link {
+    color: #e4f1e9;
+}
+
+.nav-link:hover {
+    color: #fff;
+}
+
+
+/* deed banner heseg */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.35), transparent 25%),
+        linear-gradient(120deg, #e5f2e9, #d2e9db 55%, #c4e3d4);
+    color: #244b3b;
+    padding: 35px 0;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    right: 8%;
+    bottom: -170px;
+    border: 35px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.hero .container {
+    position: relative;
+    z-index: 1;
+}
+
+.hero h1 {
+    color: #244b3b;
+    line-height: 1.2;
+}
+
+.hero h1 span {
+    color: #39866d;
+}
+
+.hero p {
+    max-width: 650px;
+    color: #526e60;
+}
+
+.hero .eyebrow {
+    color: #39866d;
+}
+
+.hero .btn {
+    background: #39866d;
+    color: #fff;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 12px;
+    transition: 0.2s;
+}
+
+.hero .btn:hover {
+    background: #286b54;
+    transform: translateY(-2px);
+}
+
+
+/* jijig garchig */
+
+.eyebrow {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #39866d;
+}
+
+
+/* haih heseg */
+
+.filter,
+.how {
+    background: #edf5ef;
+    border: 1px solid #e0ece3;
+}
+
+.form-control,
+.form-select,
+.btn {
+    border-radius: 10px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #76ae91;
+    box-shadow: 0 0 0 0.2rem rgba(57, 134, 109, 0.12);
+}
+
+
+/* emnelegiin card */
+
+.hospital-card {
+    border: 1px solid #e2ebe5;
+    border-radius: 18px;
+    height: 100%;
+    background: #fff;
+    overflow: hidden;
+    transition: 0.2s;
+}
+
+.hospital-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(38, 80, 55, 0.09);
+    border-color: #c9dfd0;
+}
+
+.hospital-icon {
+    height: 90px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #e0f0e5, #edf6ef);
+    font-size: 2.4rem;
+    color: #39866d;
+}
+
+.hospital-body {
+    padding: 1.2rem;
+}
+
+.type {
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 99px;
+    padding: 0.25rem 0.6rem;
+    background: #e5f2e9;
+    color: #327354;
+}
+
+.muted {
+    font-size: 0.9rem;
+    color: #718078;
+}
+
+
+/* zahialah daraalal */
+
+.how {
+    border-radius: 18px;
+}
+
+.how h2 {
+    color: #285943;
+    margin-bottom: 20px;
+}
+
+.how .col-md-3 {
+    color: #496657;
+    font-weight: 600;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+
+/* tsag songoh heseg */
+
+.slot-day {
+    font-weight: 700;
+    margin: 12px 0 6px;
+    color: #315c48;
+}
+
+.slot-btn {
+    margin: 0 6px 6px 0;
+    border-color: #8dbba0;
+    color: #327354;
+}
+
+.slot-btn:hover {
+    background: #39866d;
+    border-color: #39866d;
+    color: #fff;
+}
+
+.slot-btn.active {
+    background: #286b54;
+    border-color: #286b54;
+    color: #fff;
+}
+
+
+/* modal */
+
+.modal-content {
+    border: 0;
+    border-radius: 18px;
+}
+
+.modal-header {
+    background: #edf5ef;
+    border-bottom: 1px solid #e0ece3;
+    color: #285943;
+    border-radius: 18px 18px 0 0;
+}
+
+
+/* button */
+
+.btn-primary {
+    background: #39866d;
+    border-color: #39866d;
+}
+
+.btn-primary:hover {
+    background: #286b54;
+    border-color: #286b54;
+}
+
+.btn-outline-primary {
+    color: #39866d;
+    border-color: #39866d;
+}
+
+.btn-outline-primary:hover {
+    background: #39866d;
+    border-color: #39866d;
+    color: #fff;
+}
+
+
+/* footer */
+
+footer {
+    background: #245647;
+    color: #e4f1e9;
+}
+/* unguniig todruulah */
+
+body {
+    background-color: #edf5ef !important;
+}
+
+/* banner */
+
+header.hero {
+    background: linear-gradient(
+        120deg,
+        #d5eadb,
+        #b9ddc7,
+        #a5d2b7
+    ) !important;
+    color: #244b3b !important;
+}
+
+.hero h1,
+.hero h1 span {
+    color: #245647 !important;
+}
+
+.hero p {
+    color: #456b56 !important;
+}
+
+/* haih heseg */
+
+.filter,
+.how {
+    background-color: #dceee2 !important;
+}
+
+/* buh primary button */
+
+.btn-primary {
+    background-color: #39866d !important;
+    border-color: #39866d !important;
+    color: #fff !important;
+}
+
+.btn-primary:hover {
+    background-color: #286b54 !important;
+    border-color: #286b54 !important;
+}
+
+/* hospital card */
+
+.hospital-card {
+    background-color: #fff !important;
+}
+
+.hospital-icon {
+    background: linear-gradient(
+        135deg,
+        #d5eadb,
+        #b9ddc7
+    ) !important;
+    color: #286b54 !important;
+}
