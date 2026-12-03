@@ -1,6 +1,6 @@
-
-// huvisagch bolon elementuud
-
+const API_BASE = '/biy_daalt/api';
+fetch(`${API_BASE}/hospitals`)
+fetch(`${API_BASE}/districts`)
 const $ = id => document.getElementById(id);
 
 let coords = null;
