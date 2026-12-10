@@ -16,23 +16,18 @@ async function api(url, opts = {}) {
         ? API_BASE + url.slice(4)
         : url;
 
-    const r = await fetch(endpoint, {
+    const response = await fetch(endpoint, {
+        ...opts,
         headers: {
-            'Content-Type': 'application/json'
-        },
-        ...opts
+            'Content-Type': 'application/json',
+            ...(opts.headers || {})
+        }
     });
 
-    let data;
+    const data = await response.json();
 
-    try {
-        data = await r.json();
-    } catch {
-        throw Error(`Server JSON буцаасангүй. HTTP ${r.status}`);
-    }
-
-    if (!r.ok) {
-        throw Error(data.error || `API error: ${r.status}`);
+    if (!response.ok) {
+        throw new Error(data.error || `HTTP ${response.status}`);
     }
 
     return data;
@@ -447,25 +442,27 @@ $('type').onchange = load;
 $('district').onchange = load;
 
 // Хуудас нээгдэхэд эхний мэдээллийг ачаалах
-(async () => {
-    try {
-        const districts = await api('/api/districts');
+// Ulaanbaatar districts
+const districts = [
+    'Багануур',
+    'Багахангай',
+    'Баянгол',
+    'Баянзүрх',
+    'Налайх',
+    'Сонгинохайрхан',
+    'Сүхбаатар',
+    'Хан-Уул',
+    'Чингэлтэй'
+];
 
-        $('district').innerHTML = `
-            <option value="">Бүх дүүрэг</option>
-            ${districts.map(x => `
-                <option value="${esc(x)}">${esc(x)}</option>
-            `).join('')}
-        `;
+$('district').innerHTML = `
+    <option value="">Бүх дүүрэг</option>
+    ${districts.map(d => `
+        <option value="${esc(d)}">${esc(d)}</option>
+    `).join('')}
+`;
 
-        await load();
-
-    } catch (e) {
-        console.error('Initial loading error:', e);
-        $('hospital-list').textContent =
-            'Мэдээлэл ачаалахад алдаа гарлаа: ' + e.message;
-    }
-})();
+load();
 // Page navigation
 function showPage(page) {
     document.querySelectorAll('[data-page-section]').forEach(section => {
