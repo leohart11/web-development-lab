@@ -1,11 +1,16 @@
+
 const API_BASE = '/biy_daalt/api';
+
 const $ = id => document.getElementById(id);
 
 let coords = null;
 let currentHospital = null;
 let selectedSlot = null;
+let timer = null;
 
 const modal = new bootstrap.Modal($('bookModal'));
+
+// API хүсэлт илгээх
 async function api(url, opts = {}) {
     const endpoint = url.startsWith('/api/')
         ? API_BASE + url.slice(4)
@@ -18,19 +23,22 @@ async function api(url, opts = {}) {
         ...opts
     });
 
-    const d = await r.json();
+    let data;
 
-    if (!r.ok) {
-        throw Error(d.error || 'Алдаа гарлаа');
+    try {
+        data = await r.json();
+    } catch {
+        throw Error(`Server JSON буцаасангүй. HTTP ${r.status}`);
     }
 
-    return d;
+    if (!r.ok) {
+        throw Error(data.error || `API error: ${r.status}`);
+    }
+
+    return data;
 }
 
-
-
-// html deer haruulah textiig tseverleh
-
+// HTML-д харуулах текстийг цэвэрлэх
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;',
     '<': '&lt;',
@@ -39,14 +47,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     "'": '&#39;'
 }[c]));
 
-
-// emneleguudiig haih bolon haruulah
-
+// Эмнэлэг хайх болон харуулах
 async function load() {
     const p = new URLSearchParams();
 
-    if ($('search').value) {
-        p.set('q', $('search').value);
+    if ($('search').value.trim()) {
+        p.set('q', $('search').value.trim());
     }
 
     if ($('type').value) {
@@ -62,21 +68,17 @@ async function load() {
         p.set('lng', coords.lng);
     }
 
-    $('hospital-list').innerHTML = 'Haij baina...';
+    $('hospital-list').innerHTML = 'Хайж байна...';
 
     try {
-        const rows = await api('/api/hospitals?' + p);
+        const rows = await api('/api/hospitals?' + p.toString());
 
         $('hospital-list').innerHTML = rows.map(h => `
             <div class="col-md-6 col-xl-4">
                 <article class="hospital-card">
-
-                    <div class="hospital-icon">
-                        ✚
-                    </div>
+                    <div class="hospital-icon">✚</div>
 
                     <div class="hospital-body">
-
                         <span class="type">
                             ${esc(h.hospital_type)}
                         </span>
@@ -105,29 +107,30 @@ async function load() {
                         </p>
 
                         <p class="small">
-                            ${h.doctor_count} emch · ${esc(h.departments || '')}
+                            ${h.doctor_count ?? 0} эмч ·
+                            ${esc(h.departments || '')}
                         </p>
 
                         <button
                             class="btn btn-primary w-100"
-                            onclick="chooseHospital(${h.id}, '${esc(h.name).replace(/'/g, '&#39;')}')"
+                            onclick="chooseHospital(${Number(h.id)}, this.dataset.name)"
+                            data-name="${esc(h.name)}"
                         >
-                            Tasag, tsag songoh
+                            Тасаг, цаг сонгох
                         </button>
-
                     </div>
                 </article>
             </div>
-        `).join('') || '<p>Emneleg oldsongui.</p>';
+        `).join('') || '<p>Эмнэлэг олдсонгүй.</p>';
 
     } catch (e) {
-        $('hospital-list').textContent = e.message;
+        console.error('Hospital loading error:', e);
+        $('hospital-list').textContent =
+            'Эмнэлэг ачаалахад алдаа гарлаа: ' + e.message;
     }
 }
 
-
-// emneleg songoh
-
+// Эмнэлэг сонгох
 async function chooseHospital(id, name) {
     currentHospital = id;
     selectedSlot = null;
@@ -135,20 +138,24 @@ async function chooseHospital(id, name) {
     $('modal-title').textContent = name;
 
     $('doctor').disabled = true;
-    $('doctor').innerHTML = `
-        <option>Ehлeed tasag songono uu</option>
-    `;
+    $('doctor').innerHTML =
+        '<option value="">Эхлээд тасаг сонгоно уу</option>';
+
+    $('department').innerHTML =
+        '<option value="">Тасаг ачаалж байна...</option>';
 
     $('slots').innerHTML = '';
     $('schedule-id').value = '';
     $('submit').disabled = true;
 
     try {
-        const ds = await api(`/api/hospitals/${id}/departments`);
+        const departments = await api(
+            `/api/hospitals/${id}/departments`
+        );
 
         $('department').innerHTML = `
-            <option value="">Tasag songono uu</option>
-            ${ds.map(x => `
+            <option value="">Тасаг сонгоно уу</option>
+            ${departments.map(x => `
                 <option value="${x.id}">
                     ${esc(x.name)}
                 </option>
@@ -160,35 +167,38 @@ async function chooseHospital(id, name) {
         modal.show();
 
     } catch (e) {
-        alert(e.message);
+        console.error('Department loading error:', e);
+        alert('Тасаг ачаалахад алдаа гарлаа: ' + e.message);
     }
 }
 
-
-// tasag songosnii daraa emch haruulah
-
+// Тасаг сонгосны дараа эмч харуулах
 $('department').onchange = async () => {
     const id = $('department').value;
 
     $('doctor').disabled = true;
-
-    $('doctor').innerHTML = `
-        <option>Achaalj baina...</option>
-    `;
+    $('doctor').innerHTML =
+        '<option value="">Ачаалж байна...</option>';
 
     $('slots').innerHTML = '';
+    $('schedule-id').value = '';
     $('submit').disabled = true;
+    selectedSlot = null;
 
     if (!id) {
+        $('doctor').innerHTML =
+            '<option value="">Эхлээд тасаг сонгоно уу</option>';
         return;
     }
 
     try {
-        const ds = await api(`/api/departments/${id}/doctors`);
+        const doctors = await api(
+            `/api/departments/${id}/doctors`
+        );
 
         $('doctor').innerHTML = `
-            <option value="">Emch songono uu</option>
-            ${ds.map(x => `
+            <option value="">Эмч сонгоно уу</option>
+            ${doctors.map(x => `
                 <option value="${x.id}">
                     ${esc(x.full_name)} — ${esc(x.title)}
                 </option>
@@ -198,21 +208,20 @@ $('department').onchange = async () => {
         $('doctor').disabled = false;
 
     } catch (e) {
-        $('doctor').innerHTML = `
-            <option>${esc(e.message)}</option>
-        `;
+        console.error('Doctor loading error:', e);
+        $('doctor').innerHTML =
+            `<option value="">${esc(e.message)}</option>`;
     }
 };
 
-
-// emch songosnii daraa sul tsaguudiig haruulah
-
+// Эмч сонгосны дараа сул цаг харуулах
 $('doctor').onchange = async () => {
     const id = $('doctor').value;
 
     $('slots').innerHTML = '';
     $('schedule-id').value = '';
     $('submit').disabled = true;
+    selectedSlot = null;
 
     if (!id) {
         return;
@@ -222,11 +231,9 @@ $('doctor').onchange = async () => {
         const rows = await api(`/api/doctors/${id}/slots`);
 
         if (!rows.length) {
-            $('slots').textContent = 'Odoogoor sul tsag alga.';
+            $('slots').textContent = 'Одоогоор сул цаг алга.';
             return;
         }
-
-        // tsaguudiig odoroor ni bulegleh
 
         const groups = {};
 
@@ -234,25 +241,21 @@ $('doctor').onchange = async () => {
             (groups[x.appointment_date] ??= []).push(x);
         });
 
-        // sul tsaguudiig haruulah
+        $('slots').innerHTML = Object.entries(groups).map(
+            ([date, items]) => `
+                <div class="slot-day">${esc(date)}</div>
 
-        $('slots').innerHTML = Object.entries(groups).map(([date, items]) => `
-            <div class="slot-day">
-                ${date}
-            </div>
-
-            ${items.map(x => `
-                <button
-                    type="button"
-                    class="btn btn-outline-primary btn-sm slot-btn"
-                    data-id="${x.id}"
-                >
-                    ${x.appointment_time}
-                </button>
-            `).join('')}
-        `).join('');
-
-        // songoson tsagiig hadgalah
+                ${items.map(x => `
+                    <button
+                        type="button"
+                        class="btn btn-outline-primary btn-sm slot-btn"
+                        data-id="${x.id}"
+                    >
+                        ${esc(x.appointment_time)}
+                    </button>
+                `).join('')}
+            `
+        ).join('');
 
         $('slots').querySelectorAll('[data-id]').forEach(b => {
             b.onclick = () => {
@@ -263,20 +266,19 @@ $('doctor').onchange = async () => {
                 b.classList.add('active');
 
                 selectedSlot = b.dataset.id;
-
                 $('schedule-id').value = selectedSlot;
                 $('submit').disabled = false;
             };
         });
 
     } catch (e) {
-        $('slots').textContent = e.message;
+        console.error('Schedule loading error:', e);
+        $('slots').textContent =
+            'Цаг ачаалахад алдаа гарлаа: ' + e.message;
     }
 };
 
-
-// tsag zahialah
-
+// Цаг захиалах
 $('booking-form').onsubmit = async e => {
     e.preventDefault();
 
@@ -287,22 +289,21 @@ $('booking-form').onsubmit = async e => {
     $('submit').disabled = true;
 
     try {
-        const r = await api('/api/appointments', {
+        const result = await api('/api/appointments', {
             method: 'POST',
-
             body: JSON.stringify({
-                patient_name: $('patient').value,
-                phone: $('phone').value,
-                email: $('email').value,
+                patient_name: $('patient').value.trim(),
+                phone: $('phone').value.trim(),
+                email: $('email').value.trim(),
                 doctor_id: $('doctor').value,
                 schedule_id: selectedSlot,
-                note: $('note').value
+                note: $('note').value.trim()
             })
         });
 
         $('message').innerHTML = `
             <div class="alert alert-success">
-                ${esc(r.message)} · Dugaar #${r.id}
+                ${esc(result.message)} · Дугаар #${result.id}
             </div>
         `;
 
@@ -314,6 +315,8 @@ $('booking-form').onsubmit = async e => {
         $('doctor').dispatchEvent(new Event('change'));
 
     } catch (err) {
+        console.error('Appointment error:', err);
+
         $('message').innerHTML = `
             <div class="alert alert-danger">
                 ${esc(err.message)}
@@ -321,14 +324,11 @@ $('booking-form').onsubmit = async e => {
         `;
 
         $('submit').disabled = false;
-
         $('doctor').dispatchEvent(new Event('change'));
     }
 };
 
-
-// utasnii dugaaraar zahialga haih
-
+// Утасны дугаараар захиалга хайх
 $('lookup').onsubmit = async e => {
     e.preventDefault();
 
@@ -340,7 +340,8 @@ $('lookup').onsubmit = async e => {
         );
 
         $('booking-list').innerHTML = rows.map(a => `
-            <div class="border rounded-3 p-3 mb-2 bg-white d-flex justify-content-between flex-wrap gap-2">
+            <div class="border rounded-3 p-3 mb-2 bg-white
+                        d-flex justify-content-between flex-wrap gap-2">
 
                 <div>
                     <b>${esc(a.hospital)}</b>
@@ -350,8 +351,8 @@ $('lookup').onsubmit = async e => {
                     </div>
 
                     <small>
-                        ${a.appointment_date}
-                        ${a.appointment_time}
+                        ${esc(a.appointment_date)}
+                        ${esc(a.appointment_time)}
                         · ${esc(a.patient_name)}
                     </small>
                 </div>
@@ -368,176 +369,100 @@ $('lookup').onsubmit = async e => {
                     ${a.status === 'Захиалсан'
                         ? ` <button
                                 class="btn btn-sm btn-outline-danger"
-                                onclick="cancel(${a.id}, '${esc(phone)}')"
+                                onclick="cancel(${Number(a.id)}, this.dataset.phone)"
+                                data-phone="${esc(phone)}"
                             >
-                                Tsutslah
+                                Цуцлах
                             </button>`
                         : ''
                     }
                 </div>
-
             </div>
-        `).join('') || 'Zahialga oldsongui';
+        `).join('') || 'Захиалга олдсонгүй.';
 
     } catch (err) {
+        console.error('Booking lookup error:', err);
         $('booking-list').textContent = err.message;
     }
 };
 
-
-// zahialga tsutslah
-
+// Захиалга цуцлах
 async function cancel(id, phone) {
-    if (!confirm('Zahialgiig tsutslah uu?')) {
+    if (!confirm('Захиалгыг цуцлах уу?')) {
         return;
     }
 
     try {
-        const r = await api(`/api/appointments/${id}/cancel`, {
+        const result = await api(`/api/appointments/${id}/cancel`, {
             method: 'PATCH',
-
-            body: JSON.stringify({
-                phone
-            })
+            body: JSON.stringify({ phone })
         });
 
-        alert(r.message);
+        alert(result.message);
 
-        $('lookup').dispatchEvent(
-            new Event('submit', {
-                cancelable: true
-            })
-        );
+        $('lookup').requestSubmit();
 
     } catch (e) {
+        console.error('Cancel error:', e);
         alert(e.message);
     }
 }
 
-
-// oir emneleg haih
-
+// Ойр эмнэлэг хайх
 $('nearby').onclick = () => {
     if (!navigator.geolocation) {
         $('loc-status').textContent =
-            'Bairshil togtooh bolomjgui.';
-
+            'Байршил тогтоох боломжгүй.';
         return;
     }
 
-    $('loc-status').textContent = 'Bairshil avch baina...';
+    $('loc-status').textContent = 'Байршил авч байна...';
 
     navigator.geolocation.getCurrentPosition(
-        p => {
+        position => {
             coords = {
-                lat: p.coords.latitude,
-                lng: p.coords.longitude
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
             };
 
             $('loc-status').textContent =
-                'Oir emneleguudiig ehend haruullaa.';
+                'Ойр эмнэлгүүдийг эхэнд харууллаа.';
 
             load();
         },
-
         () => {
             $('loc-status').textContent =
-                'Bairshliin zovshoorol oldsongui. Dүүрgeer songono uu.';
+                'Байршлын зөвшөөрөл олдсонгүй. Дүүргээр сонгоно уу.';
         }
     );
 };
 
-
-// haih bolon shuuhiin uildluud
-
-let timer;
-
+// Хайх болон шүүх үйлдлүүд
 $('search').oninput = () => {
     clearTimeout(timer);
-
     timer = setTimeout(load, 250);
 };
 
 $('type').onchange = load;
-
 $('district').onchange = load;
 
-
-// huudas neegdhed ehnii medeeleluudiig achaalah
-
+// Хуудас нээгдэхэд эхний мэдээллийг ачаалах
 (async () => {
     try {
-        const ds = await api('/api/districts');
+        const districts = await api('/api/districts');
 
         $('district').innerHTML = `
-            <option value="">Buh duureg</option>
-            ${ds.map(x => `
-                <option>${esc(x)}</option>
+            <option value="">Бүх дүүрэг</option>
+            ${districts.map(x => `
+                <option value="${esc(x)}">${esc(x)}</option>
             `).join('')}
         `;
 
         await load();
 
     } catch (e) {
-        $('hospital-list').textContent = e.message;
+        console.error('Initial loading error:', e);
+        $('hospital-list').textContent =
+            'Мэдээлэл ачаалахад алдаа гарлаа: ' + e.message;
     }
 })();
-
-// PAGE NAVIGATION
-
-function showPage(page) {
-    const validPages = ['home', 'booking', 'my-bookings'];
-
-    if (!validPages.includes(page)) {
-        page = 'home';
-    }
-
-    document.querySelectorAll('.page-section').forEach(section => {
-        section.hidden = section.id !== `page-${page}`;
-    });
-
-    document.querySelectorAll('[data-page]').forEach(link => {
-        link.classList.toggle('active', link.dataset.page === page);
-    });
-
-    if (page === 'booking') {
-        load();
-    }
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    const nav = document.getElementById('nav');
-    if (nav && nav.classList.contains('show')) {
-        bootstrap.Collapse.getOrCreateInstance(nav).hide();
-    }
-}
-
-document.querySelectorAll('[data-page]').forEach(link => {
-    link.addEventListener('click', event => {
-        event.preventDefault();
-        const page = link.dataset.page;
-        history.pushState({ page }, '', `#${page}`);
-        showPage(page);
-    });
-});
-
-document.querySelectorAll('[data-go]').forEach(button => {
-    button.addEventListener('click', () => {
-        const page = button.dataset.go;
-        history.pushState({ page }, '', `#${page}`);
-        showPage(page);
-    });
-});
-
-window.addEventListener('popstate', () => {
-    showPage(location.hash.replace('#', '') || 'home');
-});
-
-document.querySelector('.navbar-brand').addEventListener('click', event => {
-    event.preventDefault();
-    history.pushState({ page: 'home' }, '', '#home');
-    showPage('home');
-});
-
-// Initial page
-showPage(location.hash.replace('#', '') || 'home');
