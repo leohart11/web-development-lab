@@ -11,10 +11,11 @@ const PORT = process.env.PORT || 3000;
 // ================= DATABASE =================
 
 const db = mysql.createPool({
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'tsag_zahialga',
+    host: process.env.MYSQLHOST || process.env.DB_HOST || 'localhost',
+    port: Number(process.env.MYSQLPORT || process.env.DB_PORT || 3306),
+    user: process.env.MYSQLUSER || process.env.DB_USER || 'root',
+    password: process.env.MYSQLPASSWORD || process.env.DB_PASSWORD || '',
+    database: process.env.MYSQLDATABASE || process.env.DB_NAME || 'tsag_zahialga',
     waitForConnections: true,
     connectionLimit: 10,
     dateStrings: true,
@@ -25,7 +26,6 @@ const db = mysql.createPool({
 
 app.use(express.json());
 
-// Frontend files
 app.use(express.static(path.join(__dirname, 'public')));
 
 const okId = value =>
@@ -41,8 +41,10 @@ app.get('/api/districts', async (req, res) => {
 
         res.json(rows.map(row => row.district));
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Дүүрэг уншихад алдаа гарлаа' });
+        console.error('DISTRICTS API ERROR:', error);
+        res.status(500).json({
+            error: 'Дүүрэг уншихад алдаа гарлаа'
+        });
     }
 });
 
@@ -131,8 +133,8 @@ app.get('/api/hospitals', async (req, res) => {
         res.json(rows);
 
     } catch (error) {
-        console.error(error);
-        console.error('HOSPITAL API ERROR:', err);
+        console.error('HOSPITAL API ERROR:', error);
+
         res.status(500).json({
             error: 'Эмнэлэг хайхад алдаа гарлаа'
         });
@@ -158,7 +160,7 @@ app.get('/api/hospitals/:id/departments', async (req, res) => {
         res.json(rows);
 
     } catch (error) {
-        console.error(error);
+        console.error('DEPARTMENTS API ERROR:', error);
         res.status(500).json({
             error: 'Тасаг уншихад алдаа гарлаа'
         });
@@ -184,7 +186,7 @@ app.get('/api/departments/:id/doctors', async (req, res) => {
         res.json(rows);
 
     } catch (error) {
-        console.error(error);
+        console.error('DOCTORS API ERROR:', error);
         res.status(500).json({
             error: 'Эмч уншихад алдаа гарлаа'
         });
@@ -226,7 +228,7 @@ app.get('/api/doctors/:id/slots', async (req, res) => {
         res.json(rows);
 
     } catch (error) {
-        console.error(error);
+        console.error('SLOTS API ERROR:', error);
         res.status(500).json({
             error: 'Цаг уншихад алдаа гарлаа'
         });
@@ -256,7 +258,7 @@ app.post('/api/appointments', async (req, res) => {
         });
     }
 
-    if (!/^[0-9+()\-\s]{6,30}$/.test(phone.trim())) {
+    if (!/^[0-9+()\-\\s]{6,30}$/.test(phone.trim())) {
         return res.status(400).json({
             error: 'Утасны дугаараа шалгана уу'
         });
@@ -317,7 +319,7 @@ app.post('/api/appointments', async (req, res) => {
             });
         }
 
-        console.error(error);
+        console.error('CREATE APPOINTMENT ERROR:', error);
 
         res.status(500).json({
             error: 'Захиалга хадгалахад алдаа гарлаа'
@@ -373,7 +375,7 @@ app.get('/api/appointments', async (req, res) => {
         res.json(rows);
 
     } catch (error) {
-        console.error(error);
+        console.error('APPOINTMENT HISTORY ERROR:', error);
         res.status(500).json({
             error: 'Захиалгын түүх авахад алдаа гарлаа'
         });
@@ -410,7 +412,7 @@ app.patch('/api/appointments/:id/cancel', async (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error('CANCEL APPOINTMENT ERROR:', error);
         res.status(500).json({
             error: 'Захиалга цуцлахад алдаа гарлаа'
         });
