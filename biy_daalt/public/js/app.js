@@ -1,6 +1,11 @@
-
 const API_BASE = '/biy_daalt/api';
+const $ = id => document.getElementById(id);
 
+let coords = null;
+let currentHospital = null;
+let selectedSlot = null;
+
+const modal = new bootstrap.Modal($('bookModal'));
 async function api(url, opts = {}) {
     const endpoint = url.startsWith('/api/')
         ? API_BASE + url.slice(4)
