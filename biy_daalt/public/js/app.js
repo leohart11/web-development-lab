@@ -466,3 +466,29 @@ $('district').onchange = load;
             'Мэдээлэл ачаалахад алдаа гарлаа: ' + e.message;
     }
 })();
+// Page navigation
+function showPage(page) {
+    document.querySelectorAll('[data-page-section]').forEach(section => {
+        section.hidden = section.dataset.pageSection !== page;
+    });
+
+    document.querySelectorAll('[data-page]').forEach(link => {
+        link.classList.toggle(
+            'active',
+            link.dataset.page === page
+        );
+    });
+
+    document.getElementById('nav')?.classList.remove('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('[data-page]').forEach(link => {
+    link.addEventListener('click', event => {
+        event.preventDefault();
+        showPage(link.dataset.page);
+    });
+});
+
+// Default page
+showPage('home');
