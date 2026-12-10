@@ -1,6 +1,6 @@
 
 require('dotenv').config();
-
+const mountAdminRoutes = require('./admin-routes');
 const express = require('express');
 const mysql = require('mysql2/promise');
 const path = require('path');
@@ -27,7 +27,7 @@ const db = mysql.createPool({
 app.use(express.json());
 
 app.use(express.static(path.join(__dirname, 'public')));
-
+mountAdminRoutes(app, db);
 const okId = value =>
     Number.isInteger(Number(value)) && Number(value) > 0;
 
