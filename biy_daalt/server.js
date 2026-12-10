@@ -132,6 +132,7 @@ app.get('/api/hospitals', async (req, res) => {
 
     } catch (error) {
         console.error(error);
+        console.error('HOSPITAL API ERROR:', err);
         res.status(500).json({
             error: 'Эмнэлэг хайхад алдаа гарлаа'
         });
