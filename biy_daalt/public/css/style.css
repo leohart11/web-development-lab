@@ -470,3 +470,239 @@ footer {
 
     .hospital-body { min-height: 0; }
 }
+
+/* =================================
+   MULTI-PAGE NAVIGATION
+================================= */
+
+.page-section[hidden] {
+    display: none !important;
+}
+
+.nav-link.active {
+    color: #fff !important;
+    background: rgba(255,255,255,.16);
+}
+
+/* =================================
+   HOME PAGE
+================================= */
+
+.welcome-panel {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    align-items: center;
+    gap: 35px;
+    min-height: 410px;
+    padding: 55px;
+    overflow: hidden;
+    border: 1px solid white;
+    border-radius: 30px;
+    background: rgba(255,255,255,.82);
+    box-shadow: 0 20px 55px rgba(40,40,100,.09);
+}
+
+.welcome-content h1 {
+    margin: 18px 0;
+    color: var(--deep);
+    font-family: Manrope, sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -2px;
+}
+
+.welcome-content h1 span {
+    color: var(--purple);
+}
+
+.welcome-content p {
+    max-width: 530px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+.welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.welcome-actions .btn {
+    padding: 12px 22px;
+}
+
+.welcome-visual {
+    position: relative;
+    display: grid;
+    min-height: 290px;
+    place-items: center;
+    border-radius: 25px;
+    background: linear-gradient(145deg, #e9e7ff, #dffaff);
+}
+
+.medical-symbol {
+    display: grid;
+    width: 175px;
+    height: 175px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 45px;
+    color: white;
+    background: var(--gradient);
+    box-shadow: 0 25px 55px rgba(81,69,205,.25);
+    font-size: 6rem;
+    font-weight: 800;
+    transform: rotate(-8deg);
+}
+
+.welcome-note {
+    position: absolute;
+    right: 15px;
+    bottom: 15px;
+    left: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 15px 18px;
+    border: 1px solid white;
+    border-radius: 15px;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(10px);
+}
+
+.welcome-note span {
+    color: var(--muted);
+    font-size: .78rem;
+}
+
+.welcome-note b {
+    color: var(--deep);
+    font-size: .9rem;
+}
+
+.home-features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 23px;
+    border: 1px solid white;
+    border-radius: 18px;
+    background: rgba(255,255,255,.75);
+    box-shadow: 0 10px 30px rgba(40,40,100,.05);
+}
+
+.feature-icon {
+    display: grid;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    place-items: center;
+    border-radius: 13px;
+    color: white;
+    background: var(--gradient);
+    font-weight: 800;
+}
+
+.feature-item h3 {
+    margin: 2px 0 7px;
+    color: var(--deep);
+    font-family: Manrope, sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.feature-item p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .85rem;
+    line-height: 1.6;
+}
+
+/* =================================
+   INNER PAGE HEADINGS
+================================= */
+
+.page-heading {
+    margin-bottom: 35px;
+    padding: 15px 0 10px;
+}
+
+.page-heading h1 {
+    margin: 12px 0;
+    color: var(--deep);
+    font-family: Manrope, sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 1rem;
+}
+
+.empty-bookings {
+    display: flex;
+    min-height: 170px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.empty-bookings span {
+    color: var(--purple);
+    font-size: 2.5rem;
+}
+
+.empty-bookings p {
+    margin: 0;
+}
+
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 768px) {
+    .welcome-panel {
+        grid-template-columns: 1fr;
+        padding: 28px;
+    }
+
+    .welcome-visual {
+        min-height: 230px;
+    }
+
+    .medical-symbol {
+        width: 130px;
+        height: 130px;
+        font-size: 4.5rem;
+    }
+
+    .home-features {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-content h1 {
+        letter-spacing: -1px;
+    }
+
+    .welcome-actions {
+        flex-direction: column;
+    }
+
+    .welcome-actions .btn {
+        width: 100%;
+    }
+}

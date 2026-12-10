@@ -1,19 +1,12 @@
+
 const API_BASE = '/biy_daalt/api';
-fetch(`${API_BASE}/hospitals`)
-fetch(`${API_BASE}/districts`)
-const $ = id => document.getElementById(id);
-
-let coords = null;
-let currentHospital = null;
-let selectedSlot = null;
-
-const modal = new bootstrap.Modal($('bookModal'));
-
-
-// api huselt yavuulah
 
 async function api(url, opts = {}) {
-    const r = await fetch(url, {
+    const endpoint = url.startsWith('/api/')
+        ? API_BASE + url.slice(4)
+        : url;
+
+    const r = await fetch(endpoint, {
         headers: {
             'Content-Type': 'application/json'
         },
@@ -23,11 +16,12 @@ async function api(url, opts = {}) {
     const d = await r.json();
 
     if (!r.ok) {
-        throw Error(d.error || 'Aldaa');
+        throw Error(d.error || 'Алдаа гарлаа');
     }
 
     return d;
 }
+
 
 
 // html deer haruulah textiig tseverleh
@@ -483,3 +477,62 @@ $('district').onchange = load;
         $('hospital-list').textContent = e.message;
     }
 })();
+
+// PAGE NAVIGATION
+
+function showPage(page) {
+    const validPages = ['home', 'booking', 'my-bookings'];
+
+    if (!validPages.includes(page)) {
+        page = 'home';
+    }
+
+    document.querySelectorAll('.page-section').forEach(section => {
+        section.hidden = section.id !== `page-${page}`;
+    });
+
+    document.querySelectorAll('[data-page]').forEach(link => {
+        link.classList.toggle('active', link.dataset.page === page);
+    });
+
+    if (page === 'booking') {
+        load();
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const nav = document.getElementById('nav');
+    if (nav && nav.classList.contains('show')) {
+        bootstrap.Collapse.getOrCreateInstance(nav).hide();
+    }
+}
+
+document.querySelectorAll('[data-page]').forEach(link => {
+    link.addEventListener('click', event => {
+        event.preventDefault();
+        const page = link.dataset.page;
+        history.pushState({ page }, '', `#${page}`);
+        showPage(page);
+    });
+});
+
+document.querySelectorAll('[data-go]').forEach(button => {
+    button.addEventListener('click', () => {
+        const page = button.dataset.go;
+        history.pushState({ page }, '', `#${page}`);
+        showPage(page);
+    });
+});
+
+window.addEventListener('popstate', () => {
+    showPage(location.hash.replace('#', '') || 'home');
+});
+
+document.querySelector('.navbar-brand').addEventListener('click', event => {
+    event.preventDefault();
+    history.pushState({ page: 'home' }, '', '#home');
+    showPage('home');
+});
+
+// Initial page
+showPage(location.hash.replace('#', '') || 'home');
